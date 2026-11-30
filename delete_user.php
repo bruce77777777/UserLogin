@@ -28,7 +28,7 @@ if (!$id) {
         $_SESSION['flash_error'] = 'user not found.';
     } else {
         $pdo->prepare('DELETE FROM users WHERE id = ?')->execute([$id]);
-        $_SESSION[flash] = 'User ' . $user['first_name'] . ' ' . $user['last_name'] . ' deleted.';
+        $_SESSION['flash'] = 'User ' . $user['first_name'] . ' ' . $user['last_name'] . ' deleted.';
     }
 }
 
