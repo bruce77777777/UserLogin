@@ -159,10 +159,15 @@ $users = $pdo->query(
                     <td><?= htmlspecialchars($u['email']) ?></td>
                     <td><?= htmlspecialchars($u['date_of_birth']) ?></td>
                     <td>
-                        <form method="post" action="delete_user.php" onsubmit="return confirm('Delete this user?');">
-                            <input type="hidden" name="id" value="<?= (int) $u['id'] ?>">
-                            <button type="submit" class="btn btn-danger">Delete</button>
-                        </form>
+                        <?php if ((int) $u['id'] === (int) $_SESSION['user_id']): ?>
+                            <em>(you)</em>
+                        <?php else: ?>
+                            <form method="post" action="delete_user.php" onsubmit="return confirm('Delete this user?');">
+                                <input type="hidden" name="id" value="<?= (int) $u['id'] ?>">
+                                <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                        <?php endif; ?>
+                    </td>
                     </td>
                 </tr>
             <?php endforeach; ?>

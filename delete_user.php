@@ -20,7 +20,7 @@ if (!$id) {
     //Doesn't let someone delete the account they're logged in with
     $_SESSION['flash_error'] = 'You cannot delete the account you are logged in with.';
 } else {
-    $stmt = $pdo->prepare('SELECT first_name, last_name, FROM users WHERE id = ?');
+    $stmt = $pdo->prepare('SELECT first_name, last_name FROM users WHERE id = ?');
     $stmt->execute([$id]);
     $user = $stmt->fetch();
 
