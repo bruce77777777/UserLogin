@@ -9,6 +9,8 @@ if (isset($_SESSION['user_id'])) {
 }
 
 $error = '';
+$success = $_SESSION['flash'] ?? '';
+unset($_SESSION['flash']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
@@ -98,12 +100,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             margin-bottom: 10px;
             font-size: 14px;
         }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .alt {
+            text-align: center;
+            margin-top: 16px;
+            font-size: 14px;
+        }
     </style>
 </head>
 
 <body>
     <div class="box">
         <h2>Login</h2>
+
+        <?php if ($success): ?>
+            <div class="success"><?= htmlspecialchars($success) ?></div>
+        <?php endif; ?>
 
         <?php if ($error): ?>
             <div class="error"><?= htmlspecialchars($error) ?></div>
@@ -117,6 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <input type="password" id="password" name="password" required>
             <button type="submit">Login</button>
         </form>
+        <div class="alt">Don't have an account? <a href="register.php">Sign up</a></div>
     </div>
 
 </body>

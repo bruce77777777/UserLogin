@@ -23,43 +23,45 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Last name is required.';
 
     if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'Please enter a valid email address';
+        $errors[] = 'Please enter a valid email address.';
     }
-}
 
-$d = DateTime::createFromFormat('Y-m-d', $dob);
-if (!$d || $d->format('Y-m-d') !== $dob) {
-    $errors[] = 'Please enter a valid date of birth.';
-} elseif ($d > new DateTime('today')) {
-    $errors[] = 'Date of birth cannot be in the future.';
-}
-if (strlen($password) < 6) {
-    $errors[] = 'Password must be at least 6 characters';
-}
+    // Date must be a real date in YYYY-MM-DD format and not in the future
+    $d = DateTime::createFromFormat('Y-m-d', $dob);
+    if (!$d || $d->format('Y-m-d') !== $dob) {
+        $errors[] = 'Please enter a valid date of birth.';
+    } elseif ($d > new DateTime('today')) {
+        $errors[] = 'Date of birth cannot be in the future.';
+    }
 
-if (!$errors) {
-    $sql = "INSERT INTO users (first_name, last_name, email, date_of_birth, password) VALUES (?, ?, ?, ?, ?)";
-    try {
-        $pdo->prepare($sql)->execute([
-            $first,
-            $last,
-            $email,
-            $dob,
-            password_hash($password, PASSWORD_DEFAULT),
-        ]);
-        $_SESSION['flash'] = 'User ' . $first . ' ' . $last . ' created.';
-        header('Location: users.php');
-        exit;
-    } catch (PDOException $e) {
-        if ($e->getCode() === '23000') {
-            //Prevents duplicate emails, makes them unique
-            $errors[] = 'A user with that email already exists.';
-        } else {
-            $errors[] = 'Could not create the user. Please try again.';
+    if (strlen($password) < 6) {
+        $errors[] = 'Password must be at least 6 characters.';
+    }
+
+    if (!$errors) {
+        $sql = "INSERT INTO users (first_name, last_name, email, date_of_birth, password)
+                VALUES (?, ?, ?, ?, ?)";
+        try {
+            $pdo->prepare($sql)->execute([
+                $first,                                       // first_name
+                $last,                                        // last_name
+                $email,                                       // email
+                $dob,                                         // date_of_birth
+                password_hash($password, PASSWORD_DEFAULT),   // password
+            ]);
+            $_SESSION['flash'] = 'User ' . $first . ' ' . $last . ' created.';
+            header('Location: users.php');
+            exit;
+        } catch (PDOException $e) {
+            if ($e->getCode() === '23000') {   // duplicate email (UNIQUE)
+                $errors[] = 'A user with that email already exists.';
+            } else {
+                $errors[] = 'Could not create the user. Please try again.';
+            }
         }
-
     }
-} ?>
+}
+?>
 
 <!DOCTYPE html>
 <html lang="en">
