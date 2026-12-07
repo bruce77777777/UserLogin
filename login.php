@@ -4,7 +4,7 @@ require 'db.php';
 
 //If already logged in
 if (isset($_SESSION['user_id'])) {
-    header('Location: users.php');
+    header('Location: dashboard.php');
     exit;
 }
 
@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             session_regenerate_id(true);
             $_SESSION['user_id'] = $user['id'];
             $_SESSION['user_name'] = $user['first_name'];
-            header('Location: users.php');
+            header('Location: dashboard.php');
             exit;
         } else {
             $error = 'Invalid email or password.';

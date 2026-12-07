@@ -1,0 +1,100 @@
+<?php
+require 'auth.php';
+$user = requireLogin();
+$role = $user['role'];
+?>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dashboard</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f7;
+            margin: 0;
+        }
+
+        .topbar {
+            background: #1e293b;
+            color: #fff;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .topbar a {
+            color: #fff;
+            text-decoration: none;
+            background: #475569;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+
+        .badge {
+            background: #2563eb;
+            color: #fff;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            text-transform: capitalize;
+        }
+
+        .menu a {
+            display: block;
+            background: #fff;
+            padding: 16px;
+            margin-top: 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: #111;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="topbar">
+        <span>Logged in as <strong>
+                <?= htmlspecialchars($user['first_name']) ?>
+            </strong>
+            <span class="badge">
+                <?= htmlspecialchars($role) ?>
+            </span></span>
+        <a href="logout.php">Logout</a>
+    </div>
+
+    <div class="container">
+        <h2>Welcome,
+            <?= htmlspecialchars($user['first_name']) ?>!
+        </h2>
+
+        <div class="menu">
+            <?php if ($role === 'admin'): ?>
+                <a href="users.php">Manage users</a>
+            <?php endif; ?>
+
+            <?php if (in_array($role, ['admin', 'librarian'], true)): ?>
+                <!-- Book and request links get added in the next steps -->
+            <?php endif; ?>
+
+            <?php if ($role === 'student'): ?>
+                <!-- Book search link gets added in the next steps -->
+                <p>The library catalogue is coming soon.</p>
+            <?php endif; ?>
+        </div>
+    </div>
+</body>
+
+</html>

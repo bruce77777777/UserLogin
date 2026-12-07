@@ -1,6 +1,6 @@
 <?php
-session_start();
-require 'db.php';
+require 'auth.php';
+$currentUser = requireRole('admin');
 
 
 if (!isset($_SESSION['user_id'])) {
@@ -15,7 +15,7 @@ $flashError = $_SESSION['flash_error'] ?? '';
 unset($_SESSION['flash_error']);
 
 $users = $pdo->query(
-    'SELECT id, first_name, last_name, email, date_of_birth, created_at FROM users ORDER BY id ASC'
+    'SELECT id, first_name, last_name, email, date_of_birth, role, created_at FROM users ORDER BY id ASC'
 )->fetchAll();
 ?>
 <!DOCTYPE html>
@@ -48,6 +48,10 @@ $users = $pdo->query(
             padding: 6px 12px;
             border-radius: 4px;
             font-size: 14px;
+        }
+
+        .topbar div a {
+            margin-left: 8px;
         }
 
         .container {
@@ -126,6 +130,7 @@ $users = $pdo->query(
 <body>
     <div class="topbar">
         <span>Logged in as <strong><?= htmlspecialchars($_SESSION['user_name']) ?></strong></span>
+        <a href="dashboard.php">Dashboard</a>
         <a href="logout.php">Logout</a>
     </div>
 
@@ -149,6 +154,7 @@ $users = $pdo->query(
                 <th>Last name</th>
                 <th>Email</th>
                 <th>Date of birth</th>
+                <th>Role</th>
                 <th>Action</th>
             </tr>
             <?php foreach ($users as $u): ?>
@@ -158,6 +164,7 @@ $users = $pdo->query(
                     <td><?= htmlspecialchars($u['last_name']) ?></td>
                     <td><?= htmlspecialchars($u['email']) ?></td>
                     <td><?= htmlspecialchars($u['date_of_birth']) ?></td>
+                    <td><?= htmlspecialchars($u['role']) ?></td>
                     <td>
                         <?php if ((int) $u['id'] === (int) $_SESSION['user_id']): ?>
                             <em>(you)</em>
