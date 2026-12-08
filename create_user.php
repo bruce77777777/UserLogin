@@ -1,14 +1,11 @@
 <?php
-session_start();
-require 'db.php';
+require 'auth.php';
+requireRole('admin');
 
-if (!isset($_SESSION['user_id'])) {
-    header('Location: login.php');
-    exit;
-}
-
+$allowedRoles = ['admin', 'librarian', 'student'];
 $errors = [];
 $first = $last = $email = $dob = '';
+$role = 'student';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $first = trim($_POST['first_name'] ?? '');
@@ -16,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $dob = trim($_POST['date_of_birth'] ?? '');
     $password = $_POST['password'] ?? '';
+    $role = $_POST['role'] ?? '';
 
     if ($first === '')
         $errors[] = 'First name is required.';
@@ -26,7 +24,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Please enter a valid email address.';
     }
 
-    // Date must be a real date in YYYY-MM-DD format and not in the future
     $d = DateTime::createFromFormat('Y-m-d', $dob);
     if (!$d || $d->format('Y-m-d') !== $dob) {
         $errors[] = 'Please enter a valid date of birth.';
@@ -38,22 +35,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $errors[] = 'Password must be at least 6 characters.';
     }
 
+    if (!in_array($role, $allowedRoles, true)) {
+        $errors[] = 'Please choose a valid role.';
+    }
+
     if (!$errors) {
-        $sql = "INSERT INTO users (first_name, last_name, email, date_of_birth, password)
-                VALUES (?, ?, ?, ?, ?)";
+        $sql = "INSERT INTO users (first_name, last_name, email, date_of_birth, password, role)
+        VALUES (?, ?, ?, ?, ?, ?)";
         try {
             $pdo->prepare($sql)->execute([
-                $first,                                       // first_name
-                $last,                                        // last_name
-                $email,                                       // email
-                $dob,                                         // date_of_birth
-                password_hash($password, PASSWORD_DEFAULT),   // password
+                $first,
+                $last,
+                $email,
+                $dob,
+                password_hash($password, PASSWORD_DEFAULT),
+                $role,
             ]);
-            $_SESSION['flash'] = 'User ' . $first . ' ' . $last . ' created.';
+            $_SESSION['flash'] = 'User ' . $first . ' ' . $last . ' created as ' . $role . '.';
             header('Location: users.php');
             exit;
         } catch (PDOException $e) {
-            if ($e->getCode() === '23000') {   // duplicate email (UNIQUE)
+            if ($e->getCode() === '23000') {
                 $errors[] = 'A user with that email already exists.';
             } else {
                 $errors[] = 'Could not create the user. Please try again.';
@@ -179,6 +181,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <label for="password">Password</label>
             <input type="password" id="password" name="password" required minlength="6">
+
+            <label for="role">Role</label>
+            <select id="role" name="role" style="width: 100%; padding: 9px; margin-top: 4px; box-sizing: border-box;">
+                <?php foreach ($allowedRoles as $r): ?>
+                    <option value="<?= $r ?>" <?= $role === $r ? 'selected' : '' ?>><?= ucfirst($r) ?></option>
+                <?php endforeach; ?>
+            </select>
 
             <div class="actions">
                 <a class="cancel" href="users.php">Cancel</a>

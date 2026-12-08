@@ -1,6 +1,6 @@
 <?php
-session_start();
-require 'db.php';
+require 'auth.php';
+requireRole('admin');
 
 //Must be logged in
 if (!isset($_SESSION['user_id'])) {

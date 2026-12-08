@@ -86,6 +86,7 @@ $role = $user['role'];
             <?php endif; ?>
 
             <?php if (in_array($role, ['admin', 'librarian'], true)): ?>
+                <a href="manage_books.php">Manage books</a>
                 <!-- Book and request links get added in the next steps -->
             <?php endif; ?>
 
