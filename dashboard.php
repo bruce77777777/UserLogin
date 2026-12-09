@@ -81,6 +81,7 @@ $role = $user['role'];
         </h2>
 
         <div class="menu">
+            <a href="books.php">Search Books</a>
             <?php if ($role === 'admin'): ?>
                 <a href="users.php">Manage users</a>
             <?php endif; ?>
@@ -88,11 +89,6 @@ $role = $user['role'];
             <?php if (in_array($role, ['admin', 'librarian'], true)): ?>
                 <a href="manage_books.php">Manage books</a>
                 <!-- Book and request links get added in the next steps -->
-            <?php endif; ?>
-
-            <?php if ($role === 'student'): ?>
-                <!-- Book search link gets added in the next steps -->
-                <p>The library catalogue is coming soon.</p>
             <?php endif; ?>
         </div>
     </div>
