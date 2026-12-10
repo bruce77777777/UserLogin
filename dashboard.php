@@ -2,6 +2,10 @@
 require 'auth.php';
 $user = requireLogin();
 $role = $user['role'];
+$pending = 0;
+if (in_array($role, ['admin', 'librarian'], true)) {
+    $pending = (int) $pdo->query("SELECT COUNT(*) FROM book_requests WHERE status = 'pending'")->fetchColumn();
+}
 ?>
 
 <!DOCTYPE html>
@@ -88,7 +92,7 @@ $role = $user['role'];
 
             <?php if (in_array($role, ['admin', 'librarian'], true)): ?>
                 <a href="manage_books.php">Manage books</a>
-                <!-- Book and request links get added in the next steps -->
+                <a href="requests.php">Book requests (<?= $pending ?> pending)</a>
             <?php endif; ?>
         </div>
     </div>

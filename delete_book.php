@@ -20,8 +20,17 @@ if (!$id) {
     if (!$book) {
         $_SESSION['flash_error'] = 'Book not found.';
     } else {
-        $pdo->prepare('DELETE FROM books WHERE id = ?')->execute([$id]);
-        $_SESSION['flash'] = 'Book"' . $book['title'] . '" removed.';
+        $chk = $pdo->prepare("SELECT COUNT(*) FROM book_requests WHERE book_id = ? AND status = 'approved'");
+        $chk->execute([$id]);
+        $issued = (int) $chk->fetchColumn();
+
+        if ($issued > 0) {
+            $_SESSION['flash_error'] = '"' . $book['title'] . '" cannot be removed: ' . $issued
+                . ' cop' . ($issued === 1 ? 'y is' : 'ies are') . ' currently issued to students.';
+        } else {
+            $pdo->prepare('DELETE FROM books WHERE id = ?')->execute([$id]);
+            $_SESSION['flash'] = 'Book "' . $book['title'] . '" removed.';
+        }
     }
 }
 
