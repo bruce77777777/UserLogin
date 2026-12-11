@@ -3,8 +3,10 @@ require 'auth.php';
 $user = requireLogin();
 $role = $user['role'];
 $pending = 0;
+$out = 0;
 if (in_array($role, ['admin', 'librarian'], true)) {
     $pending = (int) $pdo->query("SELECT COUNT(*) FROM book_requests WHERE status = 'pending'")->fetchColumn();
+    $out = (int) $pdo->query("SELECT COUNT(*) FROM book_requests WHERE status = 'approved'")->fetchColumn();
 }
 ?>
 
@@ -93,6 +95,11 @@ if (in_array($role, ['admin', 'librarian'], true)) {
             <?php if (in_array($role, ['admin', 'librarian'], true)): ?>
                 <a href="manage_books.php">Manage books</a>
                 <a href="requests.php">Book requests (<?= $pending ?> pending)</a>
+                <a href="issued.php">Issued books (<?= $out ?> out)</a>
+            <?php endif; ?>
+
+            <?php if ($role === 'student'): ?>
+                <a href="my_requests.php">My requests</a>
             <?php endif; ?>
         </div>
     </div>

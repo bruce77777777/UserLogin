@@ -25,10 +25,20 @@ if (!$id) {
     $user = $stmt->fetch();
 
     if (!$user) {
-        $_SESSION['flash_error'] = 'user not found.';
+        $_SESSION['flash_error'] = 'User not found';
     } else {
-        $pdo->prepare('DELETE FROM users WHERE id = ?')->execute([$id]);
-        $_SESSION['flash'] = 'User ' . $user['first_name'] . ' ' . $user['last_name'] . ' deleted.';
+        $chk = $pdo->prepare("SELECT COUNT(*) FROM book_requests WHERE user_id = ? AND status = 'approved'");
+        $chk->execute([$id]);
+        $issued = (int) $chk->fetchColumn();
+
+        if ($issued > 0) {
+            $_SESSION['flash_error'] = $user['first_name'] . ' ' . $user['last_name'] . ' cannot be deleted: '
+                . $issued . ' book' . ($issued === 1 ? ' is' : 's are')
+                . ' still issued to them. Mark ' . ($issued === 1 ? 'it' : 'them') . ' as returned first.';
+        } else {
+            $pdo->prepare('DELETE FROM users WHERE id = ?')->execute([$id]);
+            $_SESSION['flash'] = 'User ' . $user['first_name'] . ' ' . $user['last_name'] . ' deleted.';
+        }
     }
 }
 
