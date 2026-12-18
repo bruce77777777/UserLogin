@@ -171,11 +171,7 @@ unset($_SESSION['flash_error']);
 
 <body>
     <div class="topbar">
-        <span>Logged in as <strong><?= htmlspecialchars($user['first_name']) ?></strong></span>
-        <div>
-            <a href="dashboard.php">Dashboard</a>
-            <a href="logout.php">Logout</a>
-        </div>
+        <?php include 'topbar.php'; ?>
     </div>
 
     <div class="container">

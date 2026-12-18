@@ -129,9 +129,7 @@ $users = $pdo->query(
 
 <body>
     <div class="topbar">
-        <span>Logged in as <strong><?= htmlspecialchars($_SESSION['user_name']) ?></strong></span>
-        <a href="dashboard.php">Dashboard</a>
-        <a href="logout.php">Logout</a>
+        <?php include 'topbar.php'; ?>
     </div>
 
     <div class="container">

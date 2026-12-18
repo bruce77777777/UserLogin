@@ -3,7 +3,7 @@ require 'auth.php';
 $user = requireRole('student');
 
 $stmt = $pdo->prepare(
-    'SELECT r.status, r.requested_at, r.responded_at, r.returned_at,
+    'SELECT r.id, r.status, r.requested_at, r.responded_at, r.returned_at,
     b.title, b.author
     FROM book_requests r
     JOIN books b ON b.id = r.book_id
@@ -19,6 +19,12 @@ $labels = [
     'rejected' => 'Rejected',
     'returned' => 'Returned',
 ];
+
+//One-time messages
+$flash = $_SESSION['flash'] ?? '';
+unset($_SESSION['flash']);
+$flashError = $_SESSION['flash_error'] ?? '';
+unset($_SESSION['flash_error']);
 ?>
 
 <!DOCTYPE html>
@@ -33,28 +39,6 @@ $labels = [
             font-family: Arial, sans-serif;
             background: #f2f4f7;
             margin: 0;
-        }
-
-        .topbar {
-            background: #1e293b;
-            color: #fff;
-            padding: 14px 24px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .topbar a {
-            color: #fff;
-            text-decoration: none;
-            background: #475569;
-            padding: 6px 12px;
-            border-radius: 4px;
-            font-size: 14px;
-        }
-
-        .topbar div a {
-            margin-left: 8px;
         }
 
         .container {
@@ -109,24 +93,51 @@ $labels = [
             background: #dcfce7;
             color: #166534;
         }
+
+        .btn {
+            background: #dc2626;
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: 0;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .flash {
+            background: #dcfce7;
+            color: #166534;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 16px;
+        }
+
+        .flash-error {
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 10px;
+            border-radius: 4px;
+            margin-top: 16px;
+        }
+
+        form {
+            margin: 0;
+        }
     </style>
 </head>
 
 <body>
-    <div class="topbar">
-        <span>Logged in as <strong>
-                <?= htmlspecialchars($user['first_name']) ?>
-            </strong></span>
-        <div>
-            <a href="dashboard.php">Dashboard</a>
-            <a href="logout.php">Logout</a>
-        </div>
-    </div>
+    <?php include 'topbar.php'; ?>
 
     <div class="container">
-        <h2>My Requests (
-            <?= count($requests) ?>)
-        </h2>
+        <h2>My Requests (<?= count($requests) ?>)</h2>
+
+        <?php if ($flash): ?>
+            <div class="flash"><?= htmlspecialchars($flash) ?></div>
+        <?php endif; ?>
+        <?php if ($flashError): ?>
+            <div class="flash-error"><?= htmlspecialchars($flashError) ?></div>
+        <?php endif; ?>
 
         <?php if (!$requests): ?>
             <p>You haven't requested any books yet. <a href="books.php">Browse the catalogue</a>.</p>
@@ -138,29 +149,30 @@ $labels = [
                     <th>Requested</th>
                     <th>Issued</th>
                     <th>Returned</th>
+                    <th>Action</th>
                 </tr>
                 <?php foreach ($requests as $r): ?>
                     <tr>
                         <td>
                             <?= htmlspecialchars($r['title']) ?><br>
-                            <small>
-                                <?= htmlspecialchars($r['author']) ?>
-                            </small>
+                            <small><?= htmlspecialchars($r['author']) ?></small>
                         </td>
                         <td>
                             <span class="status status-<?= htmlspecialchars($r['status']) ?>">
                                 <?= htmlspecialchars($labels[$r['status']] ?? $r['status']) ?>
                             </span>
                         </td>
+                        <td><?= htmlspecialchars($r['requested_at']) ?></td>
+                        <td><?= $r['status'] === 'rejected' || $r['status'] === 'pending'
+                            ? '-' : htmlspecialchars($r['responded_at'] ?? '-') ?></td>
+                        <td><?= htmlspecialchars($r['returned_at'] ?? '-') ?></td>
                         <td>
-                            <?= htmlspecialchars($r['requested_at']) ?>
-                        </td>
-                        <td>
-                            <?= $r['status'] === 'rejected' || $r['status'] === 'pending'
-                                ? '-' : htmlspecialchars($r['responded_at'] ?? '-') ?>
-                        </td>
-                        <td>
-                            <?= htmlspecialchars($r['returned_at'] ?? '-') ?>
+                            <?php if ($r['status'] === 'pending'): ?>
+                                <form method="post" action="cancel_request.php" onsubmit="return confirm('Cancel this request?');">
+                                    <input type="hidden" name="id" value="<?= (int) $r['id'] ?>">
+                                    <button type="submit" class="btn">Cancel</button>
+                                </form>
+                            <?php endif; ?>
                         </td>
                     </tr>
                 <?php endforeach; ?>

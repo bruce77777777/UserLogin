@@ -72,13 +72,7 @@ if (in_array($role, ['admin', 'librarian'], true)) {
 
 <body>
     <div class="topbar">
-        <span>Logged in as <strong>
-                <?= htmlspecialchars($user['first_name']) ?>
-            </strong>
-            <span class="badge">
-                <?= htmlspecialchars($role) ?>
-            </span></span>
-        <a href="logout.php">Logout</a>
+        <?php include 'topbar.php'; ?>
     </div>
 
     <div class="container">
